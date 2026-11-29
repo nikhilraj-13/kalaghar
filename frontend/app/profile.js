@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   Image,
   Alert,
   Platform,
-  KeyboardAvoidingView,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +17,7 @@ import { api, uploadImage } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { BASE } from '../constants/config';
 import { C, FONT } from '../constants/theme';
-import { Btn, Field, Err } from '../components/ui';
+import { Btn, Field, Err, KeyboardScreen } from '../components/ui';
 
 const PHONE_RE = /^[6-9]\d{9}$/;
 
@@ -31,6 +30,7 @@ function resolveAvatar(avatarPath) {
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const scrollRef = useRef(null);
   const {
     session,
     updateSession,
@@ -187,10 +187,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardScreen scrollRef={scrollRef} style={styles.screen}>
       <View
         style={[
           styles.topBar,
@@ -217,6 +214,7 @@ export default function ProfileScreen() {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
@@ -453,7 +451,7 @@ export default function ProfileScreen() {
           </>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }
 

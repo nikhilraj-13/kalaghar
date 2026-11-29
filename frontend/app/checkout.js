@@ -4,8 +4,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,11 +14,12 @@ import { inr } from '../utils/format';
 import { validateCheckout } from '../utils/validation';
 import { useApp } from '../context/AppContext';
 import { C, FONT, PAYMENTS } from '../constants/theme';
-import { Btn, Field, Chip, Err } from '../components/ui';
+import { Btn, Field, Chip, Err, KeyboardScreen } from '../components/ui';
 
 export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const scrollRef = useRef(null);
   const {
     session,
     cart,
@@ -92,10 +91,7 @@ export default function CheckoutScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardScreen scrollRef={scrollRef} style={styles.flex}>
       <View
         style={[
           styles.topBar,
@@ -112,6 +108,7 @@ export default function CheckoutScreen() {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         style={styles.screen}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -186,7 +183,7 @@ export default function CheckoutScreen() {
           disabled={busy}
         />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }
 

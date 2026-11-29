@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,8 +6,6 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,10 +16,11 @@ import { C, FONT } from '../constants/theme';
 import { CRAFT_IMAGES } from '../data/craftArt';
 import { DEMO_ACCOUNTS } from '../data/marketplace';
 import { validateAuth } from '../utils/validation';
-import { Btn, Field, Chip, Err } from '../components/ui';
+import { Btn, Field, Chip, Err, KeyboardScreen } from '../components/ui';
 
 export default function AuthScreen() {
   const { login } = useApp();
+  const scrollRef = useRef(null);
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -76,11 +75,9 @@ export default function AuthScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardScreen scrollRef={scrollRef} style={styles.flex}>
       <ScrollView
+        ref={scrollRef}
         style={styles.screen}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -267,7 +264,7 @@ export default function AuthScreen() {
           </View>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }
 

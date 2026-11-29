@@ -15,6 +15,7 @@ export default function BuyerTabsLayout() {
     <Tabs
       screenOptions={{
         header: () => <HeaderBar />,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: C.card,
           borderTopColor: C.line,

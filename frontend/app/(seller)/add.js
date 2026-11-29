@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  KeyboardAvoidingView,
   Platform,
   StyleSheet,
 } from 'react-native';
@@ -18,10 +17,11 @@ import { api, uploadImage } from '../../services/api';
 import { validateProduct } from '../../utils/validation';
 import { useApp } from '../../context/AppContext';
 import { C, FONT, CATEGORIES } from '../../constants/theme';
-import { Btn, Field, Chip, Err } from '../../components/ui';
+import { Btn, Field, Chip, Err, KeyboardScreen } from '../../components/ui';
 
 export default function AddProductScreen() {
   const router = useRouter();
+  const scrollRef = useRef(null);
   const { session } = useApp();
   const [photo, setPhoto] = useState(null);
   const [name, setName] = useState('');
@@ -116,11 +116,9 @@ export default function AddProductScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardScreen scrollRef={scrollRef} style={styles.flex}>
       <ScrollView
+        ref={scrollRef}
         style={styles.screen}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -253,7 +251,7 @@ export default function AddProductScreen() {
           style={styles.publishBtn}
         />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }
 

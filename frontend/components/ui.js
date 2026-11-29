@@ -1,4 +1,11 @@
-import React, { useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from 'react';
 import {
   View,
   Text,
@@ -6,12 +13,16 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Image,
+  Keyboard,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { C, FONT, STATUS_META } from '../constants/theme';
 import { BASE } from '../constants/config';
 import { getCraftArt } from '../data/craftArt';
+
+const ScrollToInputContext = createContext(null);
 
 export function Btn({
   title,
@@ -80,6 +91,7 @@ export function Field({
   style,
 }) {
   const [hidden, setHidden] = useState(secureTextEntry);
+  const scrollFocused = useContext(ScrollToInputContext);
 
   return (
     <View style={[styles.fieldWrap, style]}>
@@ -115,6 +127,9 @@ export function Field({
           secureTextEntry={secureTextEntry ? hidden : false}
           autoCapitalize={autoCapitalize}
           maxLength={maxLength}
+          onFocus={(e) => {
+            scrollFocused?.(e.target);
+          }}
           style={[styles.input, multiline && styles.inputMultiline]}
         />
         {secureTextEntry ? (
@@ -279,6 +294,84 @@ export function Status({ status }) {
     >
       <Text style={[styles.statusText, { color: meta.fg }]}>{status}</Text>
     </View>
+  );
+}
+
+/**
+ * Shrinks screen bottom padding by the exact overlap with the soft keyboard and scrolls focused inputs into view.
+ */
+export function KeyboardScreen({ children, scrollRef, style }) {
+  const wrapRef = useRef(null);
+  const kbTopRef = useRef(null);
+  const [kbPadding, setKbPadding] = useState(0);
+
+  const syncOverlap = useCallback(() => {
+    if (Platform.OS === 'web') return;
+    if (kbTopRef.current == null || !wrapRef.current?.measureInWindow) {
+      setKbPadding(0);
+      return;
+    }
+    wrapRef.current.measureInWindow((_x, y, _w, height) => {
+      if (kbTopRef.current == null) return;
+      const overlap = Math.max(0, Math.round(y + height - kbTopRef.current));
+      setKbPadding((prev) => (Math.abs(prev - overlap) > 2 ? overlap : prev));
+    });
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return undefined;
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      const screenY = e?.endCoordinates?.screenY;
+      if (typeof screenY === 'number') {
+        kbTopRef.current = screenY;
+        syncOverlap();
+      }
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      kbTopRef.current = null;
+      setKbPadding(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [syncOverlap]);
+
+  const scrollFocused = useCallback(
+    (target) => {
+      if (Platform.OS === 'web' || !scrollRef?.current || !target) return;
+      requestAnimationFrame(() => {
+        const responder =
+          scrollRef.current?.getScrollResponder?.() || scrollRef.current;
+        if (responder?.scrollResponderScrollNativeHandleToKeyboard) {
+          responder.scrollResponderScrollNativeHandleToKeyboard(target, 96, true);
+        }
+      });
+    },
+    [scrollRef]
+  );
+
+  useEffect(() => {
+    if (kbPadding <= 0) return;
+    scrollFocused(TextInput.State?.currentlyFocusedInput?.());
+  }, [kbPadding, scrollFocused]);
+
+  return (
+    <ScrollToInputContext.Provider value={scrollFocused}>
+      <View
+        ref={wrapRef}
+        onLayout={() => {
+          if (kbTopRef.current != null) syncOverlap();
+        }}
+        style={[{ flex: 1, backgroundColor: C.bg }, style, kbPadding > 0 && { paddingBottom: kbPadding }]}
+      >
+        {children}
+      </View>
+    </ScrollToInputContext.Provider>
   );
 }
 

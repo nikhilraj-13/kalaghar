@@ -13,6 +13,7 @@ export default function SellerTabsLayout() {
     <Tabs
       screenOptions={{
         header: () => <HeaderBar sellerMode />,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: C.card,
           borderTopColor: C.line,

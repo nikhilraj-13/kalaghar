@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,10 +13,11 @@ import { api } from '../../services/api';
 import { inr } from '../../utils/format';
 import { useApp } from '../../context/AppContext';
 import { C, FONT } from '../../constants/theme';
-import { Art, Btn, Empty, Spin, Err } from '../../components/ui';
+import { Art, Btn, Empty, Spin, Err, KeyboardScreen } from '../../components/ui';
 
 export default function ListingsScreen() {
   const router = useRouter();
+  const listRef = useRef(null);
   const { session } = useApp();
   const [products, setProducts] = useState([]);
   const [stats, setStats] = useState({ orders: 0, earned: 0 });
@@ -137,11 +138,13 @@ export default function ListingsScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <KeyboardScreen scrollRef={listRef} style={styles.screen}>
       <FlatList
+        ref={listRef}
         data={products}
         keyExtractor={(item) => item._id}
         contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -240,7 +243,7 @@ export default function ListingsScreen() {
           />
         }
       />
-    </View>
+    </KeyboardScreen>
   );
 }
 
