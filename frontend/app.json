@@ -5,6 +5,7 @@
     "scheme": "kalaghar",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FBF6EE",
     "splash": {
@@ -16,12 +17,18 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.kalaghar.app",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#B5482A"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",
@@ -41,6 +48,16 @@
           "photosPermission": "Allow Kalaghar to access your photos so you can upload images of your handmade crafts."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1defa99a-3927-496b-92cf-796992e1b8c6"
+      }
+    }
   }
 }
